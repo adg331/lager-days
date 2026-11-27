@@ -24,7 +24,7 @@ Node >=22.13。npm ci；npm run dev；npm run build。node --experimental-strip-
 
 年度分享位于“世界”页，页面内先展示一张 iOS 极简风年度回顾卡；点击后生成适配 iPhone 17 Pro Max 竖屏的 1320×2868 PNG，包含饮酒日、饮酒次数、500 mL 标准罐换算，以及捷克、德国、英国、中国和个人实际消费五条对比。分享图片不显示全年估算。支持文件分享的 Safari 会打开系统分享菜单，其余浏览器下载 PNG。
 
-首页和年度分享背景使用 ImageGen 生成的 iOS 极简风原创 3D 酒杯（`public/beer-ios-v3.png` / `.jpg`），酒杯完整位于右侧，左侧保留文字安全区。年度分享图采用浅灰、白色半透明卡片和简洁层级，左上角是“麦”印章加“喝了么”的品牌标识，放在酒杯左侧的安全区内；五条对比按数值排序并标注“第 N 名”，名次文字与条形按实测宽度排布，不重叠。主屏幕图标是米色底上的一杯拉格，杯身印“麦”印章，与应用配色一致；源文件为 `assets/app-icon.svg`，导出为不带圆角、不透明的满版方图（iOS 会自行裁圆角），提供 512、192 和 180 px 资源，单文件版内联 180 px 版本。
+首页和年度分享卡共用酒杯图 `public/lager-three-way.jpg`，采用札幌 THE PERFECT 3WAY GLASS 的官方实物照片，页面按原比例取景。设计为 nendo，摄影为 Tsunehiko Okazaki。[作品与摄影出处](https://www.nendo.jp/jp/works/the-perfect-3way-glass/)。页首、主屏幕图标和年度分享图共用琥珀金啤酒花标识，源文件为 `assets/app-icon.svg`。应用使用 512、192 和 180 px 三种 PNG，单文件版内联酒杯图与 180 px 图标。
 
 ## 国家数据
 

@@ -17,7 +17,7 @@ await build({
 let html = await fs.readFile(path.join(out, 'index.html'), 'utf8');
 const photo =
   'data:image/jpeg;base64,' +
-  (await fs.readFile(path.join(root, 'public/beer-ios-v3.jpg'))).toString(
+  (await fs.readFile(path.join(root, 'public/lager-three-way.jpg'))).toString(
     'base64',
   );
 const icon =
@@ -30,7 +30,8 @@ for (const match of [
 ]) {
   let js = await fs.readFile(path.resolve(out, match[1]), 'utf8');
   js = js
-    .replaceAll('/beer-ios-v3.jpg', photo)
+    .replaceAll('/lager-three-way.jpg', photo)
+    .replaceAll('/apple-touch-icon-ios.png', icon)
     .replaceAll('</script', '<\\/script');
   html = html.replace(
     match[0],

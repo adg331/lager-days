@@ -13,7 +13,8 @@ import {
   Download,
   Upload,
   FileSpreadsheet,
-  Pencil,
+  NotebookPen,
+  SlidersHorizontal,
   Trash2,
   Leaf,
   X,
@@ -69,7 +70,25 @@ import {
 const stamp = () => new Date().toISOString();
 const IMPORT_UNDO_KEY = 'lager-diary.import-undo.v1';
 // Referenced once so the single-file export inlines the photo only once.
-const BEER_PHOTO = '/beer-ios-v3.jpg';
+const BEER_PHOTO = '/lager-three-way.jpg';
+const HOP_ICON = '/apple-touch-icon-ios.png';
+// Crop only the surrounding studio backdrop. Use the same framing for the PNG.
+const glassFrame = { x: 0, y: 90, width: 415, height: 428 };
+
+function GlassPhoto() {
+  const { x, y, width, height } = glassFrame;
+  return (
+    <svg
+      className="beer-photo"
+      viewBox={`${x} ${y} ${width} ${height}`}
+      width={width}
+      height={height}
+      aria-hidden="true"
+    >
+      <image href={BEER_PHOTO} width="820" height="547" />
+    </svg>
+  );
+}
 type ImportUndo = {
   version: 1;
   createdAt: string;
@@ -227,6 +246,9 @@ export default function Home() {
   const [today, setToday] = useState('');
   const [date, setDate] = useState('');
   const [tab, setTab] = useState('today');
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [tab]);
   const [settings, setSettings] = useState(false);
   const [form, setForm] = useState<Entry | null>(null);
   const [formError, setFormError] = useState('');
@@ -642,26 +664,51 @@ export default function Home() {
       if (!ctx) throw Error('当前浏览器无法生成分享图片');
       const image = new Image();
       image.src = BEER_PHOTO;
-      await image.decode();
+      const icon = new Image();
+      icon.src = HOP_ICON;
+      await Promise.all([image.decode(), icon.decode()]);
       const actualLiters = yStats.ml / 1000;
       ctx.fillStyle = '#f2f2f7';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      const scale = Math.max(1320 / image.width, 1180 / image.height);
-      const drawWidth = image.width * scale;
-      const drawHeight = image.height * scale;
-      ctx.drawImage(image, (1320 - drawWidth) / 2, -120, drawWidth, drawHeight);
-      const gradient = ctx.createLinearGradient(0, 680, 0, 1120);
+      // Keep the whole rim and the off-center base visible above the recap.
+      const photoHeight = 1090;
+      const photoWidth = (glassFrame.width * photoHeight) / glassFrame.height;
+      const photoLeft = canvas.width - photoWidth;
+      ctx.fillStyle = '#f6f0e7';
+      ctx.fillRect(0, 0, canvas.width, photoHeight);
+      ctx.drawImage(
+        image,
+        glassFrame.x,
+        glassFrame.y,
+        glassFrame.width,
+        glassFrame.height,
+        photoLeft,
+        0,
+        photoWidth,
+        photoHeight,
+      );
+      const leftFade = ctx.createLinearGradient(
+        photoLeft,
+        0,
+        photoLeft + 280,
+        0,
+      );
+      leftFade.addColorStop(0, '#f6f0e7');
+      leftFade.addColorStop(1, 'rgba(246,240,231,0)');
+      ctx.fillStyle = leftFade;
+      ctx.fillRect(photoLeft, 0, 280, photoHeight);
+      const gradient = ctx.createLinearGradient(0, 955, 0, 1080);
       gradient.addColorStop(0, 'rgba(242,242,247,0)');
       gradient.addColorStop(1, '#f2f2f7');
       ctx.fillStyle = gradient;
-      ctx.fillRect(0, 620, 1320, 520);
+      ctx.fillRect(0, 955, canvas.width, 125);
       ctx.fillStyle = '#f2f2f7';
       ctx.fillRect(0, 1080, 1320, 1788);
       // Brand lockup, matching the app header. The glass fills the right half of
       // the artwork, so the card is sized to its own text and stays inside the
       // left safe area.
       const wordmarkFont = `700 62px 'Songti SC', 'Noto Serif CJK SC', serif`;
-      const eyebrow = 'LAGER DAYS  ·  YEARLY JOURNAL';
+      const eyebrow = 'LAGER DAYS';
       ctx.font = wordmarkFont;
       ctx.letterSpacing = '6px';
       const wordmarkWidth = ctx.measureText('喝了么').width;
@@ -679,19 +726,12 @@ export default function Home() {
       );
       ctx.fillStyle = 'rgba(255,255,255,.82)';
       ctx.fill();
+      ctx.save();
       ctx.beginPath();
-      ctx.arc(158, 250, 40, 0, Math.PI * 2);
-      ctx.strokeStyle = '#8d6d34';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.fillStyle = '#8c611e';
-      ctx.font = `46px 'Songti SC', 'Noto Serif CJK SC', serif`;
-      ctx.letterSpacing = '0px';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('麦', 158, 252);
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'alphabetic';
+      ctx.roundRect(118, 210, 80, 80, 22);
+      ctx.clip();
+      ctx.drawImage(icon, 118, 210, 80, 80);
+      ctx.restore();
       ctx.fillStyle = '#1c1c1e';
       ctx.font = wordmarkFont;
       ctx.letterSpacing = '6px';
@@ -893,7 +933,7 @@ export default function Home() {
       <main className="shell">
         <header className="header">
           <div className="brand">
-            <span className="seal">麦</span>
+            <img className="brand-icon" src={HOP_ICON} alt="" />
             <h1>喝了么</h1>
           </div>
         </header>
@@ -903,49 +943,64 @@ export default function Home() {
   return (
     <Toaster>
       <main className="shell">
-        <header className="header">
-          <div className="brand">
-            <span className="seal" aria-hidden="true">
-              麦
-            </span>
-            <div>
-              <h1>喝了么</h1>
-              <small>LAGER DAYS</small>
-            </div>
-          </div>
-          <div className="header-right">
-            <span className="local-badge">
-              <span />
-              本机日记
-            </span>
-            <button
-              className="icon-button"
-              aria-label="设置与备份"
-              onClick={() => setSettings(true)}
-            >
-              <Settings size={20} />
-            </button>
-          </div>
-        </header>
-        {blocked && (
-          <div role="alert" className="error-banner">
-            {blocked}
-            <button onClick={() => setSettings(true)}>打开设置</button>
-          </div>
-        )}
         <Tabs
           value={tab}
           onValueChange={(v) => setTab(String(v))}
           className="app-tabs"
         >
-          <TabsContent value="today">
-            <div className="date-line">
-              <span>
-                {date === today ? '今天' : date} · {dayLabel(date)}
+          <header className="header">
+            <div className="brand">
+              <img className="brand-icon" src={HOP_ICON} alt="" />
+              <div>
+                <h1>喝了么</h1>
+                <small>LAGER DAYS</small>
+              </div>
+            </div>
+            <TabsList className="bottom-nav" aria-label="主导航">
+              <TabsTrigger value="today">
+                <Beer />
+                今天
+              </TabsTrigger>
+              <TabsTrigger value="stats">
+                <BarChart3 />
+                统计
+              </TabsTrigger>
+              <TabsTrigger value="world">
+                <Globe2 />
+                世界
+              </TabsTrigger>
+            </TabsList>
+            <div className="header-right">
+              <span className="local-badge">
+                <span />
+                本机日记
               </span>
+              <button
+                className="icon-button"
+                aria-label="设置与备份"
+                onClick={() => setSettings(true)}
+              >
+                <Settings size={20} />
+              </button>
+            </div>
+          </header>
+          {blocked && (
+            <div role="alert" className="error-banner">
+              {blocked}
+              <button onClick={() => setSettings(true)}>打开设置</button>
+            </div>
+          )}
+          <TabsContent value="today" className="today-page">
+            <div className="date-line">
+              <div className="page-title">
+                <h2>{date === today ? '今天' : '日记'}</h2>
+                <p>
+                  {date.slice(0, 4)}年{dayLabel(date)}
+                </p>
+              </div>
               <label className="date-control">
                 <CalendarDays size={16} />
-                <span>选日期</span>
+                <span>选择日期</span>
                 <input
                   aria-label="查看记录日期"
                   type="date"
@@ -963,55 +1018,58 @@ export default function Home() {
                 />
               </label>
             </div>
-            <section
-              className={`today-hero ${pulse ? 'has-record' : ''} ${data.prefs.motion ? '' : 'motion-off'}`}
-            >
-              <img
-                className="beer-photo"
-                src={BEER_PHOTO}
-                alt="原创手绘的金色拉格酒杯、白色泡沫与自然侧光"
-              />
-              <div className="hero-copy">
-                <span className="eyebrow">日々の一杯</span>
-                <h2>
-                  一杯一记，
-                  <br />
-                  留住好时光。
-                </h2>
-                <p>{date === today ? '今日' : '当日'}已记录</p>
-                <div className="hero-number" aria-label={`${total} 毫升`}>
-                  <AnimatedNumber value={total} enabled={data.prefs.motion} />
+            <div className="today-layout">
+              <section
+                className={`today-hero ${pulse ? 'has-record' : ''} ${data.prefs.motion ? '' : 'motion-off'}`}
+              >
+                <GlassPhoto />
+                <div className="hero-copy">
+                  <h3>
+                    <Beer size={19} aria-hidden="true" />
+                    {date === today ? '今日' : '当日'}饮用量
+                  </h3>
+                  <div className="hero-number" aria-label={`${total} 毫升`}>
+                    <AnimatedNumber value={total} enabled={data.prefs.motion} />
+                  </div>
+                  <dl className="hero-metrics">
+                    <div>
+                      <dt>记录次数</dt>
+                      <dd>
+                        {dayEntries.length}
+                        <small>次</small>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>标准罐数</dt>
+                      <dd>
+                        {Number((total / 500).toFixed(2))}
+                        <small>罐</small>
+                      </dd>
+                    </div>
+                  </dl>
                 </div>
-                <span className="hero-meta">
-                  {dayEntries.length
-                    ? `${dayEntries.length} 次 · ${(total / 500).toFixed(2).replace(/\.00$/, '')} 标准罐`
-                    : dayStatus === 'dry'
-                      ? '今天留白，也有记录'
-                      : '从记下第一杯开始'}
-                </span>
-              </div>
-              <div className="sparkles" aria-hidden="true">
-                {Array.from({ length: 9 }, (_, i) => (
-                  <i
-                    key={i}
-                    style={{
-                      left: `${i * 10 + 5}%`,
-                      animationDelay: `${i * -0.7}s`,
-                      animationDuration: `${3 + (i % 3)}s`,
-                    }}
-                  />
-                ))}
-              </div>
-              <div
-                key={pulse}
-                className={pulse ? 'pour-flash' : ''}
-                aria-hidden="true"
-              />
-              <span className="photo-caption">JAPANESE LAGER / 生ビール</span>
-            </section>
-            <section className="quick-panel">
-              <div className="section-line">
-                <h2>{date === today ? '记下一杯' : '补记这一天'}</h2>
+                <div className="sparkles" aria-hidden="true">
+                  {Array.from({ length: 9 }, (_, i) => (
+                    <i
+                      key={i}
+                      style={{
+                        left: `${i * 10 + 5}%`,
+                        animationDelay: `${i * -0.7}s`,
+                        animationDuration: `${3 + (i % 3)}s`,
+                      }}
+                    />
+                  ))}
+                </div>
+                <div
+                  key={pulse}
+                  className={pulse ? 'pour-flash' : ''}
+                  aria-hidden="true"
+                />
+              </section>
+              <section className="quick-panel">
+                <div className="section-line">
+                  <h2>{date === today ? '记下一杯' : '补记这一天'}</h2>
+                </div>
                 <Choice
                   id="quick-"
                   value={source}
@@ -1019,37 +1077,37 @@ export default function Home() {
                     act((d) => ({ ...d, prefs: { ...d.prefs, source: v } }))
                   }
                 />
-              </div>
-              <div className="quick-buttons">
+                <div className="quick-buttons">
+                  {[330, 500].map((ml) => (
+                    <button
+                      key={ml}
+                      aria-label={`记录 ${ml} 毫升`}
+                      disabled={!usable}
+                      onClick={() => add(ml)}
+                    >
+                      <span className="quick-volume">
+                        <strong>{ml}</strong> mL
+                      </span>
+                      <Plus size={17} aria-hidden="true" />
+                    </button>
+                  ))}
+                </div>
                 <button
-                  aria-label="记录 330 毫升"
+                  className="custom-entry"
                   disabled={!usable}
-                  onClick={() => add(330)}
+                  onClick={() => openForm()}
                 >
-                  <Plus size={18} />
-                  <strong>330</strong>
-                  <span>mL</span>
+                  <SlidersHorizontal size={17} aria-hidden="true" />
+                  自定义容量
+                  <ChevronRight size={16} aria-hidden="true" />
                 </button>
-                <button
-                  aria-label="记录 500 毫升"
-                  disabled={!usable}
-                  onClick={() => add(500)}
-                >
-                  <Plus size={18} />
-                  <strong>500</strong>
-                  <span>mL</span>
-                </button>
-                <button disabled={!usable} onClick={() => openForm()}>
-                  <Plus size={20} />
-                  <span>自定义</span>
-                </button>
-              </div>
-              <p className="under-note">
-                {source === 'tap'
-                  ? '按杯记录实际喝掉的容量，10 L 为酒桶规格。'
-                  : '点击立即保存 · 可撤销 · 品牌可稍后补充'}
-              </p>
-            </section>
+                <p className="under-note">
+                  {source === 'tap'
+                    ? '按杯记录实际喝掉的容量，10 L 为酒桶规格。'
+                    : '点选容量即可保存，支持撤销。'}
+                </p>
+              </section>
+            </div>
             <section className="entries-section">
               <div className="section-line">
                 <h2>
@@ -1067,17 +1125,21 @@ export default function Home() {
               </div>
               {dayEntries.length === 0 ? (
                 <div className="empty-state">
-                  <Leaf size={22} />
-                  <p>
-                    {dayStatus === 'dry'
-                      ? '已记录：这一天未饮酒'
-                      : '这一天还没有饮用记录'}
-                  </p>
-                  <span>
-                    {dayStatus === 'dry'
-                      ? '统计会把这一天计入明确未饮酒。'
-                      : '未记录不会自动算作未饮酒。'}
+                  <span className="empty-icon">
+                    {dayStatus === 'dry' ? <Leaf /> : <NotebookPen />}
                   </span>
+                  <div className="empty-copy">
+                    <p>
+                      {dayStatus === 'dry'
+                        ? '已记录：这一天未饮酒'
+                        : '这一天还没有饮用记录'}
+                    </p>
+                    <small>
+                      {dayStatus === 'dry'
+                        ? '统计会把这一天计入明确未饮酒。'
+                        : '未记录不会自动算作未饮酒。'}
+                    </small>
+                  </div>
                   <button
                     className="soft-button"
                     onClick={markDry}
@@ -1110,7 +1172,7 @@ export default function Home() {
                           {e.ml}
                           <small> mL</small>
                         </span>
-                        <Pencil size={15} />
+                        <ChevronRight size={16} />
                       </button>
                     ))}
                   </div>
@@ -1154,18 +1216,13 @@ export default function Home() {
                 </>
               )}
             </section>
-            <div className="quiet-footer">
-              <span>麦芽、泡沫，与日常。</span>
-              <span>LAGER DAYS</span>
-            </div>
           </TabsContent>
           <TabsContent value="stats">
             <div className="page-title">
-              <span className="eyebrow">YOUR BEER JOURNAL</span>
-              <h2>每一杯，都有迹可循。</h2>
+              <h2>饮用统计</h2>
             </div>
             <Tabs value={period} onValueChange={(v) => setPeriod(String(v))}>
-              <TabsList className="period-tabs">
+              <TabsList className="period-tabs" aria-label="统计周期">
                 <TabsTrigger value="month">按月</TabsTrigger>
                 <TabsTrigger value="year">按年</TabsTrigger>
               </TabsList>
@@ -1453,9 +1510,7 @@ export default function Home() {
           </TabsContent>
           <TabsContent value="world">
             <div className="page-title">
-              <span className="eyebrow">A WORLD OF BEER</span>
-              <h2>把一杯，放进世界里。</h2>
-              <p>看看不同地方的啤酒日常。</p>
+              <h2>世界对比</h2>
             </div>
             <section className="world-year-picker">
               <label className="year-field">
@@ -1474,29 +1529,29 @@ export default function Home() {
               </label>
             </section>
             <section className="annual-share-card">
-              <img src={BEER_PHOTO} alt="原创手绘的金色拉格酒杯" />
-              <div className="annual-share-overlay" />
+              <GlassPhoto />
               <div className="annual-share-content">
-                <span>LAGER DAYS · YEARLY JOURNAL</span>
-                <h3>{year} 年拉格回顾</h3>
-                <div className="annual-share-numbers">
-                  <div>
-                    <small>饮酒日</small>
-                    <strong>{yStats.drinkingDays}</strong>
-                  </div>
-                  <div>
-                    <small>饮酒次</small>
-                    <strong>{yStats.entries}</strong>
-                  </div>
-                  <div>
-                    <small>500 mL 标准罐</small>
-                    <strong>{(yStats.ml / 500).toFixed(1)}</strong>
-                  </div>
-                </div>
+                <h3>
+                  <small>{year} 年</small>拉格回顾
+                </h3>
                 <button onClick={shareYearReview}>
-                  <Share2 size={18} />
-                  生成并分享年度回顾
+                  <Share2 size={17} />
+                  分享年度回顾
                 </button>
+              </div>
+              <div className="annual-share-numbers">
+                <div>
+                  <small>饮酒天数</small>
+                  <strong>{yStats.drinkingDays}</strong>
+                </div>
+                <div>
+                  <small>饮用次数</small>
+                  <strong>{yStats.entries}</strong>
+                </div>
+                <div>
+                  <small>500 mL 标准罐</small>
+                  <strong>{(yStats.ml / 500).toFixed(1)}</strong>
+                </div>
               </div>
             </section>
             <section className="panel world-chart">
@@ -1553,20 +1608,6 @@ export default function Home() {
               </div>
             </section>
           </TabsContent>
-          <TabsList className="bottom-nav" aria-label="主导航">
-            <TabsTrigger value="today">
-              <Beer />
-              今天
-            </TabsTrigger>
-            <TabsTrigger value="stats">
-              <BarChart3 />
-              统计
-            </TabsTrigger>
-            <TabsTrigger value="world">
-              <Globe2 />
-              世界
-            </TabsTrigger>
-          </TabsList>
         </Tabs>
         <Dialog
           open={!!form}
@@ -1648,7 +1689,9 @@ export default function Home() {
                   onChange={(v) => setForm({ ...form, source: v })}
                 />
                 <label>
-                  品牌 <span className="optional">选填</span>
+                  <span>
+                    品牌 <small>选填</small>
+                  </span>
                   <input
                     aria-label="品牌"
                     maxLength={80}
@@ -1660,7 +1703,9 @@ export default function Home() {
                   />
                 </label>
                 <label>
-                  备注 <span className="optional">选填</span>
+                  <span>
+                    备注 <small>选填</small>
+                  </span>
                   <textarea
                     aria-label="备注"
                     maxLength={500}
