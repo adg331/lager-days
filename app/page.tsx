@@ -73,7 +73,7 @@ const IMPORT_UNDO_KEY = 'lager-diary.import-undo.v1';
 const BEER_PHOTO = '/lager-three-way.jpg';
 const HOP_ICON = '/apple-touch-icon-ios.png';
 // Crop only the surrounding studio backdrop. Use the same framing for the PNG.
-const glassFrame = { x: 0, y: 90, width: 415, height: 428 };
+const glassFrame = { x: 208, y: 147, width: 193, height: 263 };
 
 function GlassPhoto() {
   const { x, y, width, height } = glassFrame;
@@ -658,8 +658,12 @@ export default function Home() {
   async function shareYearReview() {
     try {
       const canvas = document.createElement('canvas');
-      canvas.width = 1320;
-      canvas.height = 2868;
+      // Lay out in iPhone 17 points; export at the display's 3× resolution.
+      const width = 402;
+      const height = 603;
+      const pixelRatio = 3;
+      canvas.width = width * pixelRatio;
+      canvas.height = height * pixelRatio;
       const ctx = canvas.getContext('2d');
       if (!ctx) throw Error('当前浏览器无法生成分享图片');
       const image = new Image();
@@ -668,14 +672,18 @@ export default function Home() {
       icon.src = HOP_ICON;
       await Promise.all([image.decode(), icon.decode()]);
       const actualLiters = yStats.ml / 1000;
+      ctx.scale(pixelRatio, pixelRatio);
+      const font =
+        '-apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      const inset = 20;
       ctx.fillStyle = '#f2f2f7';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      // Keep the whole rim and the off-center base visible above the recap.
-      const photoHeight = 1090;
+      ctx.fillRect(0, 0, width, height);
+
+      const photoHeight = 205;
       const photoWidth = (glassFrame.width * photoHeight) / glassFrame.height;
-      const photoLeft = canvas.width - photoWidth;
+      const photoLeft = width - photoWidth;
       ctx.fillStyle = '#f6f0e7';
-      ctx.fillRect(0, 0, canvas.width, photoHeight);
+      ctx.fillRect(0, 0, width, photoHeight);
       ctx.drawImage(
         image,
         glassFrame.x,
@@ -690,92 +698,60 @@ export default function Home() {
       const leftFade = ctx.createLinearGradient(
         photoLeft,
         0,
-        photoLeft + 280,
+        photoLeft + 34,
         0,
       );
       leftFade.addColorStop(0, '#f6f0e7');
       leftFade.addColorStop(1, 'rgba(246,240,231,0)');
       ctx.fillStyle = leftFade;
-      ctx.fillRect(photoLeft, 0, 280, photoHeight);
-      const gradient = ctx.createLinearGradient(0, 955, 0, 1080);
-      gradient.addColorStop(0, 'rgba(242,242,247,0)');
-      gradient.addColorStop(1, '#f2f2f7');
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 955, canvas.width, 125);
-      ctx.fillStyle = '#f2f2f7';
-      ctx.fillRect(0, 1080, 1320, 1788);
-      // Brand lockup, matching the app header. The glass fills the right half of
-      // the artwork, so the card is sized to its own text and stays inside the
-      // left safe area.
-      const wordmarkFont = `700 62px 'Songti SC', 'Noto Serif CJK SC', serif`;
-      const eyebrow = 'LAGER DAYS';
-      ctx.font = wordmarkFont;
-      ctx.letterSpacing = '6px';
-      const wordmarkWidth = ctx.measureText('喝了么').width;
-      ctx.font = '600 22px sans-serif';
-      ctx.letterSpacing = '3px';
-      const eyebrowWidth = ctx.measureText(eyebrow).width;
-      const textLeft = 222;
-      ctx.beginPath();
-      ctx.roundRect(
-        82,
-        176,
-        textLeft - 82 + Math.max(wordmarkWidth, eyebrowWidth) + 36,
-        148,
-        40,
-      );
-      ctx.fillStyle = 'rgba(255,255,255,.82)';
-      ctx.fill();
+      ctx.fillRect(photoLeft, 0, 34, photoHeight);
+
       ctx.save();
       ctx.beginPath();
-      ctx.roundRect(118, 210, 80, 80, 22);
+      ctx.roundRect(inset, 20, 32, 32, 9);
       ctx.clip();
-      ctx.drawImage(icon, 118, 210, 80, 80);
+      ctx.drawImage(icon, inset, 20, 32, 32);
       ctx.restore();
-      ctx.fillStyle = '#1c1c1e';
-      ctx.font = wordmarkFont;
-      ctx.letterSpacing = '6px';
-      ctx.fillText('喝了么', textLeft, 246);
-      ctx.fillStyle = '#6e6e73';
-      ctx.font = '600 22px sans-serif';
-      ctx.letterSpacing = '3px';
-      ctx.fillText(eyebrow, textLeft, 292);
+      ctx.fillStyle = '#26221d';
+      ctx.font = `650 16px ${font}`;
+      ctx.fillText('喝了么', 60, 35);
+      ctx.font = `600 8px ${font}`;
+      ctx.letterSpacing = '1.2px';
+      ctx.fillText('LAGER DAYS', 60, 49);
       ctx.letterSpacing = '0px';
-      ctx.fillStyle = '#1c1c1e';
-      ctx.font = '700 92px serif';
-      ctx.fillText(`${year} 年拉格回顾`, 88, 1235);
-      ctx.fillStyle = '#6e6e73';
-      ctx.font = '34px sans-serif';
-      ctx.fillText('一杯一记，把这一年的金色时光收藏起来。', 90, 1308);
-      const card = (
-        x: number,
-        y: number,
-        width: number,
-        height: number,
-        color: string,
-      ) => {
+      ctx.fillStyle = '#74552f';
+      ctx.font = `600 16px ${font}`;
+      ctx.fillText(`${year} 年`, inset, 99);
+      ctx.fillStyle = '#27241f';
+      ctx.font = `700 35px ${font}`;
+      ctx.fillText('拉格回顾', inset, 143);
+      ctx.fillStyle = '#655f56';
+      ctx.font = `13px ${font}`;
+      ctx.fillText('一杯一记，把这一年的金色时光收藏起来。', inset, 180);
+
+      const metrics = [
+        { label: '饮酒日', value: String(yStats.drinkingDays) },
+        { label: '饮酒次数', value: String(yStats.entries) },
+        { label: '500 mL 标准罐', value: (yStats.ml / 500).toFixed(1) },
+      ];
+      const gap = 7;
+      const tileWidth = (width - 2 * inset - 2 * gap) / 3;
+      metrics.forEach(({ label, value }, i) => {
+        const x = inset + i * (tileWidth + gap);
+        ctx.fillStyle = i === 2 ? '#fff7e6' : '#ffffff';
         ctx.beginPath();
-        ctx.roundRect(x, y, width, height, 34);
-        ctx.fillStyle = color;
+        ctx.roundRect(x, 222, tileWidth, 78, 12);
         ctx.fill();
-      };
-      card(80, 1390, 360, 270, '#ffffff');
-      card(480, 1390, 360, 270, '#ffffff');
-      card(880, 1390, 360, 270, '#fff7e6');
-      ctx.fillStyle = '#6e6e73';
-      ctx.font = '30px sans-serif';
-      ctx.fillText('饮酒日', 120, 1470);
-      ctx.fillText('饮酒次', 520, 1470);
-      ctx.fillText('500 mL 标准罐', 920, 1470);
+        ctx.fillStyle = '#626269';
+        ctx.font = `13px ${font}`;
+        ctx.fillText(label, x + 11, 246);
+        ctx.fillStyle = i === 2 ? '#95570a' : '#1c1c1e';
+        ctx.font = `650 26px ${font}`;
+        ctx.fillText(value, x + 11, 281, tileWidth - 22);
+      });
       ctx.fillStyle = '#1c1c1e';
-      ctx.font = '700 92px Georgia, serif';
-      ctx.fillText(String(yStats.drinkingDays), 120, 1590);
-      ctx.fillText(String(yStats.entries), 520, 1590);
-      ctx.fillStyle = '#b56a00';
-      ctx.fillText((yStats.ml / 500).toFixed(1), 920, 1590);
-      ctx.fillStyle = '#1c1c1e';
-      ctx.font = '600 40px sans-serif';
-      ctx.fillText('年度实际消耗与国家人均对比', 90, 1785);
+      ctx.font = `650 19px ${font}`;
+      ctx.fillText('年度实际消耗与国家人均对比', inset, 338);
       const china = countries.find((country) => country.name === '中国');
       const referenceRows = [
         ...countries.slice(0, 3).map((country) => ({
@@ -790,39 +766,40 @@ export default function Home() {
         ...referenceRows.map((row) => row.value),
         1,
       );
-      // Reserve the widest label and value so no name runs under the bars.
-      ctx.font = '30px sans-serif';
+      ctx.font = `14px ${font}`;
       const rowLabel = (index: number) =>
         `第 ${index + 1} 名  ${referenceRows[index].label}`;
       const labelWidth = Math.max(
-        ...referenceRows.map(
-          (_, index) => ctx.measureText(rowLabel(index)).width,
-        ),
+        ...referenceRows.map((_, i) => ctx.measureText(rowLabel(i)).width),
       );
       const valueWidth = Math.max(
         ...referenceRows.map(
           (row) => ctx.measureText(`${row.value.toFixed(1)} L`).width,
         ),
       );
-      const barX = 90 + labelWidth + 40;
-      const barWidth = 1230 - valueWidth - 40 - barX;
+      const barX = inset + labelWidth + 12;
+      const right = width - inset;
+      const barWidth = right - valueWidth - 12 - barX;
       referenceRows.forEach((row, index) => {
-        const y = 1900 + index * 130;
+        const y = 374 + index * 40;
         ctx.fillStyle = '#3a3a3c';
-        ctx.font = '30px sans-serif';
-        ctx.fillText(rowLabel(index), 90, y);
+        ctx.fillText(rowLabel(index), inset, y);
         ctx.fillStyle = '#e5e5ea';
-        ctx.fillRect(barX, y - 24, barWidth, 20);
+        ctx.fillRect(barX, y - 9, barWidth, 7);
         ctx.fillStyle = row.color;
-        ctx.fillRect(barX, y - 24, (row.value / referenceMax) * barWidth, 20);
+        ctx.fillRect(barX, y - 9, (row.value / referenceMax) * barWidth, 7);
         ctx.fillStyle = '#3a3a3c';
         ctx.textAlign = 'right';
-        ctx.fillText(`${row.value.toFixed(1)} L`, 1230, y);
+        ctx.fillText(`${row.value.toFixed(1)} L`, right, y);
         ctx.textAlign = 'left';
       });
-      ctx.fillStyle = '#8e8e93';
-      ctx.font = '25px sans-serif';
-      ctx.fillText('国家数据：Kirin 2024 · 我的实际：喝了么本机记录', 90, 2735);
+      ctx.fillStyle = '#64646b';
+      ctx.font = `12px ${font}`;
+      ctx.fillText(
+        '国家数据：Kirin 2024 · 我的实际：喝了么本机记录',
+        inset,
+        height - 24,
+      );
       const blob = await new Promise<Blob | null>((resolve) =>
         canvas.toBlob(resolve, 'image/png'),
       );

@@ -22,9 +22,9 @@ Node >=22.13。npm ci；npm run dev；npm run build。node --experimental-strip-
 
 每次成功合并或替换备份前，应用会在浏览器中保存一份导入前快照；只保留最近一次。撤销导入会先下载当前完整备份，再把整个日记恢复到导入前，因此导入后新增或修改的内容也会回退。清空全部记录会先下载当前完整备份，再清空 entries 与 days，保留 prefs 和 lastBackup；清空后移除导入撤销快照。
 
-年度分享位于“世界”页，页面内先展示一张 iOS 极简风年度回顾卡；点击后生成适配 iPhone 17 Pro Max 竖屏的 1320×2868 PNG，包含饮酒日、饮酒次数、500 mL 标准罐换算，以及捷克、德国、英国、中国和个人实际消费五条对比。分享图片不显示全年估算。支持文件分享的 Safari 会打开系统分享菜单，其余浏览器下载 PNG。
+年度分享位于“世界”页，页面内先展示一张 iOS 极简风年度回顾卡；点击后生成适配 iPhone 17 的 1206×1809 PNG，按 402 pt 屏宽查看时图高为 603 pt，包含饮酒日、饮酒次数、500 mL 标准罐换算，以及捷克、德国、英国、中国和个人实际消费五条对比。分享图片不显示全年估算。支持文件分享的 Safari 会打开系统分享菜单，其余浏览器下载 PNG。
 
-首页和年度分享卡共用酒杯图 `public/lager-three-way.jpg`，采用札幌 THE PERFECT 3WAY GLASS 的官方实物照片，页面按原比例取景。设计为 nendo，摄影为 Tsunehiko Okazaki。[作品与摄影出处](https://www.nendo.jp/jp/works/the-perfect-3way-glass/)。页首、主屏幕图标和年度分享图共用琥珀金啤酒花标识，源文件为 `assets/app-icon.svg`。应用使用 512、192 和 180 px 三种 PNG，单文件版内联酒杯图与 180 px 图标。
+首页和年度分享卡共用酒杯图 `public/lager-three-way.jpg`，采用札幌 THE PERFECT 3WAY GLASS 的官方实物照片，主页和分享图均按原比例取略高于平视的满杯视角。设计为 nendo，摄影为 Tsunehiko Okazaki。[作品与摄影出处](https://www.nendo.jp/jp/works/the-perfect-3way-glass/)。页首、主屏幕图标和年度分享图共用琥珀金啤酒花标识，源文件为 `assets/app-icon.svg`。应用使用 512、192 和 180 px 三种 PNG，单文件版内联酒杯图与 180 px 图标。
 
 ## 国家数据
 
