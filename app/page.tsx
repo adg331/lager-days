@@ -1055,7 +1055,7 @@ export default function Home() {
                   }
                 />
                 <div className="quick-buttons">
-                  {[330, 500].map((ml) => (
+                  {[350, 500].map((ml) => (
                     <button
                       key={ml}
                       aria-label={`记录 ${ml} 毫升`}
@@ -1722,7 +1722,7 @@ export default function Home() {
           <div
             className="settings-modal-layer"
             role="presentation"
-            onMouseDown={(event) => {
+            onClick={(event) => {
               if (event.target === event.currentTarget) setSettings(false);
             }}
           >
@@ -1738,160 +1738,158 @@ export default function Home() {
                   type="button"
                   className="icon-button"
                   aria-label="关闭设置"
-                  onPointerDown={(event) => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    setSettings(false);
-                  }}
                   onClick={() => setSettings(false)}
                 >
                   <X size={19} />
                 </button>
               </div>
-              <p className="settings-description">
-                你的日记保存在当前设备与浏览器中。
-              </p>
-              <div className="settings-section">
-                <div className="setting-row">
-                  <div>
-                    <strong>酒杯动效</strong>
-                    <p>
-                      当前：{data.prefs.motion ? '开启' : '关闭'}
-                      ；同时遵循系统“减少动态效果”设置
-                    </p>
-                  </div>
-                  <Switch
-                    aria-label="酒杯动效"
-                    checked={data.prefs.motion}
-                    onCheckedChange={(v) => {
-                      const enabled = Boolean(v);
-                      act(
-                        (d) => ({
-                          ...d,
-                          prefs: { ...d.prefs, motion: enabled },
-                        }),
-                        enabled ? '酒杯动效已开启' : '酒杯动效已关闭',
-                      );
-                    }}
-                  />
-                </div>
-              </div>
-              <section className="settings-section">
-                <h3>备份你的日常</h3>
-                <p className="body-note">
-                  最近导出：
-                  {data.lastBackup
-                    ? new Date(data.lastBackup).toLocaleString('zh-CN')
-                    : '尚未导出'}
+              <div className="settings-body">
+                <p className="settings-description">
+                  你的日记保存在当前设备与浏览器中。
                 </p>
-                <button
-                  className="gold-button full"
-                  onClick={backup}
-                  disabled={!usable}
-                >
-                  <Download size={18} />
-                  导出完整备份（JSON）
-                </button>
-                <button
-                  className="soft-button full"
-                  onClick={() => fileRef.current?.click()}
-                >
-                  <Upload size={18} />
-                  导入备份并恢复
-                </button>
-                <input
-                  ref={fileRef}
-                  className="sr-only"
-                  aria-label="选择备份文件"
-                  type="file"
-                  accept=".json,application/json"
-                  onChange={(e) => importFile(e.target.files?.[0])}
-                />
-                <button
-                  className="soft-button full"
-                  onClick={() =>
-                    download(
-                      csvExport(data),
-                      `喝了么-记录-${today}.csv`,
-                      'text/csv;charset=utf-8',
-                    )
-                  }
-                  disabled={!usable}
-                >
-                  <FileSpreadsheet size={18} />
-                  导出记录表（CSV）
-                </button>
-                {rawBad.current && (
+                <div className="settings-section">
+                  <div className="setting-row">
+                    <div>
+                      <strong>酒杯动效</strong>
+                      <p>
+                        当前：{data.prefs.motion ? '开启' : '关闭'}
+                        ；同时遵循系统“减少动态效果”设置
+                      </p>
+                    </div>
+                    <Switch
+                      aria-label="酒杯动效"
+                      checked={data.prefs.motion}
+                      onCheckedChange={(v) => {
+                        const enabled = Boolean(v);
+                        act(
+                          (d) => ({
+                            ...d,
+                            prefs: { ...d.prefs, motion: enabled },
+                          }),
+                          enabled ? '酒杯动效已开启' : '酒杯动效已关闭',
+                        );
+                      }}
+                    />
+                  </div>
+                </div>
+                <section className="settings-section">
+                  <h3>备份你的日常</h3>
+                  <p className="body-note">
+                    最近导出：
+                    {data.lastBackup
+                      ? new Date(data.lastBackup).toLocaleString('zh-CN')
+                      : '尚未导出'}
+                  </p>
+                  <button
+                    className="gold-button full"
+                    onClick={backup}
+                    disabled={!usable}
+                  >
+                    <Download size={18} />
+                    导出完整备份（JSON）
+                  </button>
+                  <button
+                    className="soft-button full"
+                    onClick={() => fileRef.current?.click()}
+                  >
+                    <Upload size={18} />
+                    导入备份并恢复
+                  </button>
+                  <input
+                    ref={fileRef}
+                    className="sr-only"
+                    aria-label="选择备份文件"
+                    type="file"
+                    accept=".json,application/json"
+                    onChange={(e) => importFile(e.target.files?.[0])}
+                  />
                   <button
                     className="soft-button full"
                     onClick={() =>
                       download(
-                        rawBad.current,
-                        '喝了么-原始数据.json',
-                        'application/json',
+                        csvExport(data),
+                        `喝了么-记录-${today}.csv`,
+                        'text/csv;charset=utf-8',
                       )
                     }
+                    disabled={!usable}
                   >
-                    导出无法读取的原始数据
+                    <FileSpreadsheet size={18} />
+                    导出记录表（CSV）
                   </button>
-                )}
-                <p className="body-note">
-                  将 JSON 备份保存到“文件”或 iCloud
-                  Drive，换手机后在这里导入。CSV
-                  用于查看记录，不用于完整恢复。导出时间不代表文件已保存，请检查“文件”中的备份。
+                  {rawBad.current && (
+                    <button
+                      className="soft-button full"
+                      onClick={() =>
+                        download(
+                          rawBad.current,
+                          '喝了么-原始数据.json',
+                          'application/json',
+                        )
+                      }
+                    >
+                      导出无法读取的原始数据
+                    </button>
+                  )}
+                  <p className="body-note">
+                    将 JSON 备份保存到“文件”或 iCloud
+                    Drive，换手机后在这里导入。CSV
+                    用于查看记录，不用于完整恢复。导出时间不代表文件已保存，请检查“文件”中的备份。
+                  </p>
+                </section>
+                <section className="settings-section danger-zone">
+                  <h3>数据管理</h3>
+                  <p className="body-note">
+                    {importUndo
+                      ? `可撤销 ${new Date(importUndo.createdAt).toLocaleString('zh-CN')} 导入的“${importUndo.fileName}”。`
+                      : '当前没有可撤销的导入。只保留最近一次导入前的状态。'}
+                  </p>
+                  <button
+                    className="soft-button full"
+                    disabled={!importUndo}
+                    onClick={() => {
+                      setSettings(false);
+                      setUndoImportOpen(true);
+                    }}
+                  >
+                    <Undo2 size={18} />
+                    撤销最近一次导入
+                  </button>
+                  <button
+                    className="danger-button full"
+                    disabled={
+                      !data.entries.length && !Object.keys(data.days).length
+                    }
+                    onClick={() => {
+                      setSettings(false);
+                      setClearOpen(true);
+                    }}
+                  >
+                    <Eraser size={18} />
+                    清空全部记录
+                  </button>
+                </section>
+                <section className="settings-section">
+                  <h3>
+                    <ShieldCheck size={18} />
+                    关于本机保存
+                  </h3>
+                  <p className="body-note">
+                    清除浏览器数据、卸载主屏幕应用或更换网址可能使本机记录不可用。Safari
+                    与主屏幕应用的存储可能独立，建议固定一种打开方式并定期备份。无账号、无自动云同步。
+                  </p>
+                </section>
+                <section className="settings-section">
+                  <h3>放到 iPhone 主屏幕</h3>
+                  <p className="body-note">
+                    在 Safari 打开网站 → 分享 →
+                    添加到主屏幕。日常从同一入口记录。
+                  </p>
+                </section>
+                <p className="settings-signature">
+                  喝了么 · LAGER DAYS <span>v1.0</span>
                 </p>
-              </section>
-              <section className="settings-section danger-zone">
-                <h3>数据管理</h3>
-                <p className="body-note">
-                  {importUndo
-                    ? `可撤销 ${new Date(importUndo.createdAt).toLocaleString('zh-CN')} 导入的“${importUndo.fileName}”。`
-                    : '当前没有可撤销的导入。只保留最近一次导入前的状态。'}
-                </p>
-                <button
-                  className="soft-button full"
-                  disabled={!importUndo}
-                  onClick={() => {
-                    setSettings(false);
-                    setUndoImportOpen(true);
-                  }}
-                >
-                  <Undo2 size={18} />
-                  撤销最近一次导入
-                </button>
-                <button
-                  className="danger-button full"
-                  disabled={
-                    !data.entries.length && !Object.keys(data.days).length
-                  }
-                  onClick={() => {
-                    setSettings(false);
-                    setClearOpen(true);
-                  }}
-                >
-                  <Eraser size={18} />
-                  清空全部记录
-                </button>
-              </section>
-              <section className="settings-section">
-                <h3>
-                  <ShieldCheck size={18} />
-                  关于本机保存
-                </h3>
-                <p className="body-note">
-                  清除浏览器数据、卸载主屏幕应用或更换网址可能使本机记录不可用。Safari
-                  与主屏幕应用的存储可能独立，建议固定一种打开方式并定期备份。无账号、无自动云同步。
-                </p>
-              </section>
-              <section className="settings-section">
-                <h3>放到 iPhone 主屏幕</h3>
-                <p className="body-note">
-                  在 Safari 打开网站 → 分享 → 添加到主屏幕。日常从同一入口记录。
-                </p>
-              </section>
-              <p className="settings-signature">
-                喝了么 · LAGER DAYS <span>v1.0</span>
-              </p>
+              </div>
             </section>
           </div>
         )}
